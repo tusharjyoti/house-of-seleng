@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>House of Seleng | Future of Heritage</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        /* --- CORE THEME --- */
+        :root {
+            --bg-body: #FFFDF5;
+            --bg-card: #FFFFFF;
+            --text-main: #2D2420;
+            --text-muted: #6D5E56;
+            --color-gold: #C5A059;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+            opacity: 0;
+            animation: pageLoad 1s ease forwards;
+        }
+
+        @keyframes pageLoad { to { opacity: 1; } }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3 { font-family: var(--font-serif); font-weight: 500; }
+        h1 { 
+            /* Responsive Font Size: Minimum 2.5rem, Preferred 8vw, Max 6rem */
+            font-size: clamp(2.5rem, 8vw, 6rem); 
+            line-height: 1.1; 
+            letter-spacing: -1px; 
+            margin-bottom: 1rem;
+            color: #fff; 
+        }
+        h2 { font-size: clamp(2rem, 4vw, 3rem); text-align: center; margin-bottom: 0.5rem; }
+        
+        .subtitle { 
+            display: block; 
+            font-size: 0.75rem; 
+            text-transform: uppercase; 
+            letter-spacing: 3px; 
+            color: var(--color-gold); 
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:hover { background: white; color: black; }
+        .btn-dark {
+            border-color: var(--text-main); color: var(--text-main); background: transparent;
+        }
+        .btn-dark:hover { background: var(--text-main); color: white; }
+
+        /* --- NAVBAR --- */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 1.5rem 0;
+            transition: all 0.4s ease;
+        }
+        nav.scrolled {
+            padding: 1rem 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .nav-container {
+            width: 90%; max-width: 1400px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo img { height: 40px; width: auto; border-radius: 50%; border: 1px solid var(--color-gold); }
+        .logo span { 
+            font-family: var(--font-serif); font-size: 1.2rem; color: var(--text-main); font-weight: 600; 
+            /* On Hero (transparent nav), keep text readable. If nav is white, keep dark. */
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* Desktop Nav Links */
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a { 
+            text-decoration: none; color: var(--text-main); font-size: 0.85rem; 
+            text-transform: uppercase; letter-spacing: 1px; font-weight: 500;
+        }
+
+        /* Mobile Menu Toggle */
+        .hamburger { display: none; cursor: pointer; z-index: 1001; }
+        .hamburger div { width: 25px; height: 2px; background: var(--text-main); margin: 5px; transition: 0.3s; }
+        
+        /* Mobile Menu Overlay */
+        .mobile-menu {
+            position: fixed; top: 0; right: -100%; width: 70%; height: 100vh;
+            background: var(--bg-body);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: 0.4s var(--ease-out);
+            z-index: 1000;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+        }
+        .mobile-menu.active { right: 0; }
+        .mobile-menu a {
+            font-family: var(--font-serif); font-size: 1.5rem; margin: 1.5rem 0;
+            text-decoration: none; color: var(--text-main);
+        }
+
+        /* --- HERO SECTION --- */
+        #hero {
+            position: relative;
+            height: 100dvh; /* Dynamic height for mobile browsers */
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end; 
+        }
+        .hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 110%;
+            background-image: url('img.jpg'); /* Ensure img.jpg is in folder */
+            background-size: cover;
+            background-position: center top; 
+            z-index: -2;
+            will-change: transform;
+        }
+        /* Gradient for readability */
+        .hero-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 40%, transparent 100%);
+            z-index: -1;
+        }
+        .hero-content {
+            padding: 0 5% 10% 5%; /* Bottom padding adjusted for mobile nav bars */
+            width: 100%; max-width: 1400px; margin: 0 auto;
+            color: white; z-index: 1;
+            transform: translateY(30px); opacity: 0;
+            animation: fadeUp 1s var(--ease-out) forwards 0.5s;
+        }
+        .hero-desc {
+            max-width: 500px; font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem;
+            color: rgba(255,255,255,0.9);
+        }
+
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* --- COLLECTION (Responsive Grid) --- */
+        #collection { padding: 4rem 5%; max-width: 1400px; margin: 0 auto; }
+        
+        .product-grid {
+            display: grid;
+            /* Mobile: 2 columns, Tablet: 3, Desktop: 4 */
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+        @media (min-width: 768px) { .product-grid { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+        @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, 1fr); gap: 3rem; } }
+
+        .product-card { cursor: pointer; opacity: 0; transform: translateY(20px); transition: 0.6s ease; }
+        .product-card.visible { opacity: 1; transform: translateY(0); }
+        
+        .p-img-wrapper {
+            width: 100%; aspect-ratio: 3/4; overflow: hidden; position: relative;
+            background: #f4f4f4; border-radius: 2px;
+        }
+        .p-img-wrapper img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.8s var(--ease-out);
+        }
+        .product-card:hover .p-img-wrapper img { transform: scale(1.08); }
+        
+        .p-info { padding-top: 1rem; }
+        .p-name { font-size: 0.9rem; margin-bottom: 0.2rem; font-weight: 500; }
+        .p-price { color: var(--color-gold); font-family: var(--font-serif); font-weight: 600; font-size: 1rem; }
+
+        /* --- MODAL (Responsive) --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-box {
+            background: #fff; width: 100%; max-width: 900px; 
+            max-height: 90vh; /* Limits height to screen */
+            display: grid; grid-template-columns: 1fr 1fr;
+            overflow: hidden; border-radius: 4px;
+            animation: slideUp 0.4s var(--ease-out);
+        }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-info { padding: 2rem; display: flex; flex-direction: column; overflow-y: auto; }
+        
+        .close-btn { 
+            align-self: flex-end; font-size: 1.5rem; background: none; border: none; cursor: pointer; padding: 5px;
+        }
+        
+        /* Mobile adjustments for Modal & General */
+        @media (max-width: 768px) {
+            .nav-links { display: none; } /* Hide desktop links */
+            .hamburger { display: block; } /* Show mobile hamburger */
+            
+            h1 { margin-bottom: 0.5rem; }
+            .hero-content { padding-bottom: 15vh; } /* Lift text higher on mobile */
+            
+            .product-grid { gap: 10px; } /* Tighter gap on mobile */
+            .p-name { font-size: 0.8rem; }
+            
+            /* Stack Modal on Mobile */
+            .modal-box { grid-template-columns: 1fr; grid-template-rows: 40% 60%; }
+            .modal-img { height: 100%; }
+            .modal-info { padding: 1.5rem; }
+            .btn { width: 100%; text-align: center; margin-bottom: 0.5rem; }
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #1a1a1a; color: #888; padding: 3rem 1rem;
+            text-align: center; border-top: 1px solid #333;
+        }
+        .footer-links { margin: 2rem 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; }
+        .social-link { color: white; text-decoration: none; font-size: 0.8rem; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <img src="logo.jpeg" alt="HoS">
+                <span>House of Seleng</span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="#hero">Heritage</a></li>
+                <li><a href="#collection">Collection</a></li>
+                <li><a href="https://www.instagram.com/house_of_seleng/" target="_blank">Instagram</a></li>
+            </ul>
+
+            <div class="hamburger" onclick="toggleMenu()">
+                <div></div><div></div><div></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#hero" onclick="toggleMenu()">Home</a>
+        <a href="#collection" onclick="toggleMenu()">Collection</a>
+        <a href="https://www.instagram.com/house_of_seleng/" onclick="toggleMenu()">Instagram</a>
+    </div>
+
+    <section id="hero">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-overlay"></div>
+        
+        <div class="hero-content">
+            <span class="subtitle">Handwoven in Assam</span>
+            <h1>Future.<br>Of.<br>Tradition.</h1>
+            <p class="hero-desc">
+                The "Nahor" and "Junaki" Edit. Experience the luxury of authentic craftsmanship, reimagined for the modern world.
+            </p>
+            <a href="#collection" class="btn">Explore Collection</a>
+        </div>
+    </section>
+
+    <section id="collection">
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <span class="subtitle">The Edit</span>
+            <h2>Curated Masterpieces</h2>
+        </div>
+        
+        <div class="product-grid" id="productGrid">
+            </div>
+    </section>
+
+    <footer>
+        <h3 style="color:white; margin-bottom: 1rem; font-size: 1.5rem;">House of Seleng</h3>
+        <div class="footer-links">
+            <a href="https://www.instagram.com/house_of_seleng/" target="_blank" class="social-link">INSTAGRAM</a>
+            <a href="#" class="social-link">FACEBOOK</a>
+            <a href="mailto:contact@houseofseleng.com" class="social-link">CONTACT</a>
+        </div>
+        <p style="font-size: 0.7rem;">&copy; 2026 House of Seleng. Made in India.</p>
+    </footer>
+
+    <div class="modal" id="productModal">
+        <div class="modal-box">
+            <img src="" class="modal-img" id="mImg">
+            <div class="modal-info">
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+                <span class="subtitle">In Stock</span>
+                <h2 id="mTitle" style="text-align: left; margin-bottom: 5px;">Product Name</h2>
+                <h3 id="mPrice" style="color: var(--color-gold); margin-bottom: 1rem; font-size: 1.4rem;">₹0</h3>
+                <p id="mDesc" style="color: #666; line-height: 1.6; margin-bottom: 2rem; font-size: 0.9rem;">Description.</p>
+                
+                <div style="margin-top: auto;">
+                    <button class="btn btn-dark" style="width:100%; margin-bottom:10px;" onclick="alert('Added to cart')">Add to Cart</button>
+                    <button class="btn btn-dark" style="width:100%; background: var(--text-main); color: white;" onclick="buyNow()">Buy Now</button>
+                    <p style="text-align: center; margin-top: 10px; font-size: 0.7rem; color: #999;">Secured by Razorpay</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MOBILE MENU TOGGLE ---
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const bars = document.querySelectorAll('.hamburger div');
+            
+            if (menu.classList.contains('active')) {
+                menu.classList.remove('active');
+                bars[0].style.transform = 'rotate(0) translate(0,0)';
+                bars[1].style.opacity = '1';
+                bars[2].style.transform = 'rotate(0) translate(0,0)';
+            } else {
+                menu.classList.add('active');
+                // Simple animation for hamburger
+                bars[0].style.transform = 'rotate(45deg) translate(5px, 6px)';
+                bars[1].style.opacity = '0';
+                bars[2].style.transform = 'rotate(-45deg) translate(5px, -6px)';
+            }
+        }
+
+        // --- DATA ---
+        const products = [
+            { id: 1, name: "Junaki Porua", price: 2999, img: "img3.jpg", desc: "Deep blue kurti with cyan motifs." },
+            { id: 2, name: "Xunali Strap", price: 2499, img: "img6.jpeg", desc: "Radiant yellow with red embroidery." },
+            { id: 3, name: "Nahor Classic", price: 3499, img: "img.jpg", desc: "White kurti with blue geometric borders." },
+            { id: 4, name: "Midnight Weave", price: 3800, img: "img4.jpeg", desc: "Side panel weaving on dark canvas." },
+            { id: 5, name: "Ivory Luxe", price: 3200, img: "img1.jpg", desc: "Heavy embroidery on soft ivory cotton." },
+            { id: 6, name: "Xunali Profile", price: 2499, img: "img7.jpeg", desc: "Side profile of the Xunali collection." },
+            { id: 7, name: "Xunali Detail", price: 2499, img: "img8.jpeg", desc: "Intricate back border details." },
+            { id: 8, name: "Nahor Back", price: 3499, img: "img2.jpg", desc: "Seamless blue border wrap." }
+        ];
+
+        // --- RENDER PRODUCTS ---
+        const grid = document.getElementById('productGrid');
+        products.forEach((p, index) => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            // Stagger animation
+            card.style.transitionDelay = `${index * 50}ms`; 
+            card.onclick = () => openModal(p);
+            card.innerHTML = `
+                <div class="p-img-wrapper">
+                    <img src="${p.img}" loading="lazy" alt="${p.name}">
+                </div>
+                <div class="p-info">
+                    <div class="p-name">${p.name}</div>
+                    <div class="p-price">₹${p.price.toLocaleString()}</div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // --- SCROLL ANIMATIONS ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.product-card').forEach(el => observer.observe(el));
+
+        // --- PARALLAX & NAVBAR ---
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY;
+            const heroBg = document.getElementById('heroBg');
+            const navbar = document.getElementById('navbar');
+            const logoSpan = document.querySelector('.logo span');
+            
+            // Only do parallax on desktop/larger screens to save mobile battery
+            if(window.innerWidth > 768 && scrolled < window.innerHeight) {
+                heroBg.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+
+            if(scrolled > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // --- MODAL LOGIC ---
+        let currentProduct = null;
+        const modal = document.getElementById('productModal');
+
+        function openModal(p) {
+            currentProduct = p;
+            document.getElementById('mImg').src = p.img;
+            document.getElementById('mTitle').innerText = p.name;
+            document.getElementById('mPrice').innerText = "₹" + p.price.toLocaleString();
+            document.getElementById('mDesc').innerText = p.desc;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        // Close when clicking outside
+        window.onclick = (e) => {
+            if (e.target == modal) closeModal();
+        }
+
+        // --- RAZORPAY ---
+        function buyNow() {
+            if(!currentProduct) return;
+            var options = {
+                "key": "YOUR_RAZORPAY_KEY_ID", // REPLACE WITH REAL KEY
+                "amount": currentProduct.price * 100, 
+                "currency": "INR",
+                "name": "House of Seleng",
+                "description": currentProduct.name,
+                "image": "logo.jpeg",
+                "handler": function (response){
+                    alert("Order Placed Successfully!");
+                    closeModal();
+                },
+                "theme": { "color": "#C5A059" }
+            };
+            var rzp = new Razorpay(options);
+            rzp.open();
+        }
+    </script>
+</body>
+</html>
